@@ -1,20 +1,34 @@
-# lightweight container for go
-FROM golang:alpine
+# Stage 1: Builder
+FROM golang:alpine AS builder
 
-# update container's packages and install git
+# install git for fetching dependencies
 RUN apk update && apk add --no-cache git
 
-# set /app to be the active directory
 WORKDIR /app
 
-# copy all files from outside container, into the container
+# copy dependency files first for better caching
+COPY go.mod go.sum ./
+RUN go mod download
+
+# copy the rest of the source code
 COPY . .
 
-# download dependencies
-RUN go mod tidy
+# build the binary
+RUN CGO_ENABLED=0 GOOS=linux go build -o binary main.go
 
-# build binary
-RUN go build -o binary
+# Stage 2: Runner
+FROM alpine:latest
 
-# set the entry point of the binary
-ENTRYPOINT ["/app/binary"]
+# add ca-certificates for potential HTTPS requests
+RUN apk --no-cache add ca-certificates
+
+WORKDIR /root/
+
+# copy only the binary from the builder stage
+COPY --from=builder /app/binary .
+
+# expose the application port
+EXPOSE 9999
+
+# set the entry point
+ENTRYPOINT ["./binary"]
