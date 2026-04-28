@@ -147,7 +147,8 @@ var indexTmpl = `
     <li><a href="/api/users/foo/bar">/api/users/foo/bar</a></li>
     <li><a href="/404">/404</a></li>
     <li><a href="/405">/405</a></li>
-    <li><a href="/xxu/e">/xxu/e</a></li>
+    <li><a href="/health">/health</a></li>
+    <li><a href="/metrics">/metrics</a></li>
   </ul>
 </html>
 `
